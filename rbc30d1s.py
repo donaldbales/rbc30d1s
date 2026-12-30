@@ -22,6 +22,152 @@ import serial
 import sys
 import time
 
+class DynamicData:
+    backup_battery_soc                        = 0
+    backup_battery_voltage                    = 0
+    total_charging_current                    = 0
+    generator_voltage                         = 0
+    generator_charging_current                = 0
+    generator_charging_power                  = 0
+    solar_panel_voltage                       = 0
+    solar_panel_current                       = 0
+    solar_charging_power                      = 0
+    daily_minimum_backup_battery_voltage      = 0
+    daily_maximum_backup_battery_voltage      = 0
+    daily_maximum_charging_current            = 0
+    daily_maximum_charging_power              = 0
+    daily_charging_amp_hours                  = 0
+    daily_power_generation                    = 0
+    total_operation_days                      = 0
+    total_backup_battery_over_discharge_times = 0
+    total_backup_battery_fully                = 0
+    total_backup_battery_charging_amp_hours   = 0
+    cumulative_power_generation               = 0
+    low_8_bits_charging_status                = 0
+    high_16_bits_fault                        = 0
+    low_16_bits_fault                         = 0
+    actual_charging_power_at_charger_output   = 0
+    charging_status_monitoring                = 0
+    ignition_signal_line_status               = 0
+
+    def __init__(self,
+        backup_battery_soc,
+        backup_battery_voltage,
+        total_charging_current,
+        generator_voltage,
+        generator_charging_current,
+        generator_charging_power,
+        solar_panel_voltage,
+        solar_panel_current,
+        solar_charging_power,
+        daily_minimum_backup_battery_voltage,
+        daily_maximum_backup_battery_voltage,
+        daily_maximum_charging_current,
+        daily_maximum_charging_power,
+        daily_charging_amp_hours,
+        daily_power_generation,
+        total_operation_days,
+        total_backup_battery_over_discharge_times,
+        total_backup_battery_fully,
+        total_backup_battery_charging_amp_hours,
+        cumulative_power_generation,
+        low_8_bits_charging_status,
+        high_16_bits_fault,
+        low_16_bits_fault,
+        actual_charging_power_at_charger_output,
+        charging_status_monitoring,
+        ignition_signal_line_status):
+        self.backup_battery_soc                        = backup_battery_soc
+        self.backup_battery_voltage                    = backup_battery_voltage
+        self.total_charging_current                    = total_charging_current
+        self.generator_voltage                         = generator_voltage
+        self.generator_charging_current                = generator_charging_current
+        self.generator_charging_power                  = generator_charging_power
+        self.solar_panel_voltage                       = solar_panel_voltage
+        self.solar_panel_current                       = solar_panel_current
+        self.solar_charging_power                      = solar_charging_power
+        self.daily_minimum_backup_battery_voltage      = daily_minimum_backup_battery_voltage
+        self.daily_maximum_backup_battery_voltage      = daily_maximum_backup_battery_voltage
+        self.daily_maximum_charging_current            = daily_maximum_charging_current
+        self.daily_maximum_charging_power              = daily_maximum_charging_power
+        self.daily_charging_amp_hours                  = daily_charging_amp_hours
+        self.daily_power_generation                    = daily_power_generation
+        self.total_operation_days                      = total_operation_days
+        self.total_backup_battery_over_discharge_times = total_backup_battery_over_discharge_times
+        self.total_backup_battery_fully                = total_backup_battery_fully
+        self.total_backup_battery_charging_amp_hours   = total_backup_battery_charging_amp_hours
+        self.cumulative_power_generation               = cumulative_power_generation
+        self.low_8_bits_charging_status                = low_8_bits_charging_status
+        self.high_16_bits_fault                        = high_16_bits_fault
+        self.low_16_bits_fault                         = low_16_bits_fault
+        self.actual_charging_power_at_charger_output   = actual_charging_power_at_charger_output
+        self.charging_status_monitoring                = charging_status_monitoring
+        self.ignition_signal_line_status               = ignition_signal_line_status
+
+    def __str__(self):
+        return \
+            f"backup_battery_soc:          {self.backup_battery_soc}\n" \
+            f"backup_battery_voltage:      {self.backup_battery_voltage}\n" \
+            f"total_charging_current:      {self.total_charging_current}\n" \
+            f"charging_status_monitoring:  {self.charging_status_monitoring}\n" \
+            f"ignition_signal_line_status: {self.ignition_signal_line_status}\n"
+
+
+
+
+class HistoricalData:
+    minimum_battery_voltage = 0
+    maximum_battery_voltage = 0
+    maximum_charging_current = 0
+    maximum_charging_power = 0
+    daily_charging_ah = 0
+    daily_charging_wh = 0
+
+    def __init__(self,
+        minimum_battery_voltage,
+        maximum_battery_voltage,
+        maximum_charging_current,
+        maximum_charging_power,
+        daily_charging_ah,
+        daily_charging_wh):
+        self.minimum_battery_voltage  = minimum_battery_voltage
+        self.maximum_battery_voltage  = maximum_battery_voltage
+        self.maximum_charging_current = maximum_charging_current
+        self.maximum_charging_power   = maximum_charging_power
+        self.daily_charging_ah        = daily_charging_ah
+        self.daily_charging_wh        = daily_charging_wh
+
+class HistoricalDataWithTimestamp:
+    year = 0
+    month = 0
+    day = 0
+    minimum_battery_voltage = 0
+    maximum_battery_voltage = 0
+    maximum_charging_current = 0
+    maximum_charging_power = 0
+    daily_charging_ah = 0
+    daily_charging_wh = 0
+
+    def __init__(self,
+        year,
+        month,
+        day,
+        minimum_battery_voltage,
+        maximum_battery_voltage,
+        maximum_charging_current,
+        maximum_charging_power,
+        daily_charging_ah,
+        daily_charging_wh):
+        self.year                     = year
+        self.month                    = month
+        self.day                      = day
+        self.minimum_battery_voltage  = minimum_battery_voltage
+        self.maximum_battery_voltage  = maximum_battery_voltage
+        self.maximum_charging_current = maximum_charging_current
+        self.maximum_charging_power   = maximum_charging_power
+        self.daily_charging_ah        = daily_charging_ah
+        self.daily_charging_wh        = daily_charging_wh
+
 class Rbc30d1s:
     """
 
@@ -96,22 +242,16 @@ class Rbc30d1s:
     TEMPERATURE_COMPENSATION_COEFFICIENT     = [0xE0, 0x14]
     REVERSE_CHARGING_JUDGMENT_VOLTAGE        = [0xE0, 0x20]
     SOLAR_LOW_POWER_CUTOFF_CURRENT           = [0xE0, 0x38]
-
-    #
-    # Exception code description:
-    # 01H -- Unsupported function code
-    # 02H -- Incorrect PDU starting address or PDU starting address + data length exceeds legal range
-    # 03H -- Data for reading registers or writing registers is too long
-    # 04H -- Client failed to read or write registers
-    # 05H -- Incorrect checksum in server data
-    #
+    # Historical Data
+    HISTORICAL_DATA                          = [0xF0, 0x00]
+    HISTORICAL_DATA_WITH_TIMESTAMP           = [0xF8, 0x00]
 
     def __init__(self, port, baud_rate):
         try:
             self.connection = serial.Serial(port, baud_rate, timeout=5)
-        except e:
+            
+        except Exception as e:
             print(e)
-            raise Exception("Unable to open Serial port")
             exit(1)
 
         self.connection.flushInput()
@@ -126,23 +266,242 @@ class Rbc30d1s:
         result.append(bites[1])
         return result
 
+    #
+    # Exception code description:
+    # 01H -- Unsupported function code
+    # 02H -- Incorrect PDU starting address or PDU starting address + data length exceeds legal range
+    # 03H -- Data for reading registers or writing registers is too long
+    # 04H -- Client failed to read or write registers
+    # 05H -- Incorrect checksum in server data
+    #
+    def exception_message(self, exception_code):
+        if   exception_code == 1:
+            return "Unsupported function code."
+        elif exception_code == 2:
+            return "Incorrect PDU starting address or PDU starting address + data length exceeds legal range."
+        elif exception_code == 3:
+            return "Data for reading registers or writing registers is too long."
+        elif exception_code == 4:
+            return "Client failed to read or write registers."
+        elif exception_code == 5:
+            return "Incorrect checksum in server data."
+        else:
+            return "Unknown exception code " + str(exception_code) + "."
+
     # READ
     # Request:  device(byte), function(byte=0x03), address(word), num_words(word), crc(word): length: 8
     # Response: device(byte), function(byte), length(byte), data(word,,,), crc(word): length: 7
     # Exception:device(byte), error(byte=0x83), exception(byte=1-4), crc(word)
     def read(self, starting_address):
         if not isinstance(starting_address, list):
-            raise
+            raise RuntimeError("starting_address is not a list")
         if len(starting_address) != 2:
-            raise
+            raise RuntimeError("starting_address is not two bytes")
+
         command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + [0x00, 0x01])
         self.connection.write(self.checksum(command))
         print(command)
         time.sleep(1)
         response = self.connection.read_all()
         print("          " + repr(bytes(response)))
-        result = int.from_bytes(bytes([response[3], response[4]]))
-        print(result)
+        if   (response[0] == command[0] and
+              response[1] == command[1]):
+            result = int.from_bytes(bytes([response[3], response[4]]))
+            print(result)
+        elif (response[0] == command[0] and
+              response[1] == self.ERROR_READ):
+            result = nil
+            exception_code = int.from_bytes(bytes([response[2]]))
+            print(self.exception_message(exception_code))
+        else:
+            raise RuntimeError("read error")
+
+        return result
+
+    # READ
+    # Request:  device(byte), function(byte=0x03), address(word), num_words(word), crc(word): length: 8
+    # Response: device(byte), function(byte), length(byte), data(word,,,), crc(word): length: 7
+    # Exception:device(byte), error(byte=0x83), exception(byte=1-4), crc(word)
+    def read_dynamic_data(self):
+        command = bytearray(self.DEVICE + self.FUNCTION_READ + self.BACKUP_BATTERY_SOC + [0x00, 0x26])
+        self.connection.write(self.checksum(command))
+        print(command)
+        time.sleep(1)
+        response = self.connection.read_all()
+        print("          " + repr(bytes(response)))
+        if   (response[0] == command[0] and
+              response[1] == command[1]):
+            backup_battery_soc                        = int.from_bytes(bytes([response[3], response[4]]))
+            backup_battery_voltage                    = int.from_bytes(bytes([response[5], response[6]]))
+            total_charging_current                    = int.from_bytes(bytes([response[7], response[8]]))
+            # Reserved 9 and 10? 0x0103
+            generator_voltage                         = int.from_bytes(bytes([response[11], response[12]]))
+            generator_charging_current                = int.from_bytes(bytes([response[13], response[14]]))
+            generator_charging_power                  = int.from_bytes(bytes([response[15], response[16]]))
+            solar_panel_voltage                       = int.from_bytes(bytes([response[17], response[18]]))
+            solar_panel_current                       = int.from_bytes(bytes([response[19], response[20]]))
+            solar_charging_power                      = int.from_bytes(bytes([response[21], response[22]]))
+            # Reserved 23 and 24? 0x010A
+            daily_minimum_backup_battery_voltage      = int.from_bytes(bytes([response[25], response[26]]))
+            daily_maximum_backup_battery_voltage      = int.from_bytes(bytes([response[27], response[28]]))
+            daily_maximum_charging_current            = int.from_bytes(bytes([response[29], response[30]]))
+            # Reserved 31 and 32? 0x010E
+            daily_maximum_charging_power              = int.from_bytes(bytes([response[33], response[34]]))
+            # Reserved 35 and 36? 0x0110
+            daily_charging_amp_hours                  = int.from_bytes(bytes([response[37], response[38]]))
+            # Reserved 39 and 40? 0x0112
+            daily_power_generation                    = int.from_bytes(bytes([response[41], response[42]]))
+            # Reserved 43 and 44? 0x0114
+            total_operation_days                      = int.from_bytes(bytes([response[45], response[46]]))
+            total_backup_battery_over_discharge_times = int.from_bytes(bytes([response[47], response[48]]))
+            total_backup_battery_fully                = int.from_bytes(bytes([response[49], response[50]]))
+            total_backup_battery_charging_amp_hours   = int.from_bytes(bytes([response[51], response[52], response[53], response[54]]))
+            cumulative_power_generation               = int.from_bytes(bytes([response[55], response[56], response[57], response[58]]))
+            low_8_bits_charging_status                = int.from_bytes(bytes([response[59], response[60]]))
+            high_16_bits_fault                        = int.from_bytes(bytes([response[61], response[62]]))
+            low_16_bits_fault                         = int.from_bytes(bytes([response[63], response[64]]))
+            # Reserved 65 and 66? x0x0123
+            actual_charging_power_at_charger_output   = int.from_bytes(bytes([response[67], response[68]]))
+            charging_status_monitoring                = int.from_bytes(bytes([response[69], response[70]]))
+            ignition_signal_line_status               = int.from_bytes(bytes([response[71], response[72]]))
+            result = DynamicData(
+                backup_battery_soc,
+                backup_battery_voltage,
+                total_charging_current,
+                generator_voltage,
+                generator_charging_current,
+                generator_charging_power,
+                solar_panel_voltage,
+                solar_panel_current,
+                solar_charging_power,
+                daily_minimum_backup_battery_voltage,
+                daily_maximum_backup_battery_voltage,
+                daily_maximum_charging_current,
+                daily_maximum_charging_power,
+                daily_charging_amp_hours,
+                daily_power_generation,
+                total_operation_days,
+                total_backup_battery_over_discharge_times,
+                total_backup_battery_fully,
+                total_backup_battery_charging_amp_hours,
+                cumulative_power_generation,
+                low_8_bits_charging_status,
+                high_16_bits_fault,
+                low_16_bits_fault,
+                actual_charging_power_at_charger_output,
+                charging_status_monitoring,
+                ignition_signal_line_status)
+            print(result)
+        elif (response[0] == command[0] and
+              response[1] == self.ERROR_READ):
+            result = nil
+            exception_code = int.from_bytes(bytes([response[2]]))
+            print(self.exception_message(exception_code))
+        else:
+            raise RuntimeError("read error")
+
+        return result
+
+    # READ HISTORY
+    # Request:  device(byte), function(byte=0x03), address(word), num_words(word), crc(word): length: 8
+    # Response: device(byte), function(byte), length(byte), data(word,,,), crc(word): length: 7
+    # Exception:device(byte), error(byte=0x83), exception(byte=1-4), crc(word)
+    def read_historical_data(self, days_ago):
+        if not isinstance(days_ago, int):
+            raise RuntimeError("days_ago is not an integer")
+
+        offset = self.HISTORICAL_DATA[1] + days_ago
+        bites = offset.to_bytes(2, byteorder=sys.byteorder, signed=False)
+        starting_address = [self.HISTORICAL_DATA[0], bites[1]]
+        command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + [0x00, 0x0A])
+        self.connection.write(self.checksum(command))
+        print(command)
+        time.sleep(1)
+        response = self.connection.read_all()
+        print("          " + repr(bytes(response)))
+        if   (response[0] == command[0] and
+              response[1] == command[1] and
+              response[2] == 0x14):
+            minimum_battery_voltage = int.from_bytes(bytes([response[3], response[4]]))
+            maximum_battery_voltage = int.from_bytes(bytes([response[5], response[6]]))
+            maximum_charging_current = int.from_bytes(bytes([response[7], response[8]]))
+            # Reserved 9 and 10
+            maximum_charging_power = int.from_bytes(bytes([response[11], response[12]]))
+            # Reserved 13 and 14
+            daily_charging_ah = int.from_bytes(bytes([response[15], response[16]]))
+            # Reserved 17 and 18
+            daily_charging_wh = int.from_bytes(bytes([response[19], response[20]]))
+            # Reserved 21 ans 22
+            result = HistoricalData(
+                minimum_battery_voltage,
+                maximum_battery_voltage,
+                maximum_charging_current,
+                maximum_charging_power,
+                daily_charging_ah,
+                daily_charging_wh)
+            print(result)
+        elif (response[0] == command[0] and
+              response[1] == self.ERROR_READ):
+            result = nil
+            exception_code = int.from_bytes(bytes([response[2]]))
+            print(self.exception_message(exception_code))
+        else:
+            raise RuntimeError("read error")
+
+        return result
+
+    # READ HISTORY WITH TIMESTAMP
+    # Request:  device(byte), function(byte=0x03), address(word), num_words(word), crc(word): length: 8
+    # Response: device(byte), function(byte), length(byte), data(word,,,), crc(word): length: 7
+    # Exception:device(byte), error(byte=0x83), exception(byte=1-4), crc(word)
+    def read_historical_data_with_timestamp(self, days_ago):
+        if not isinstance(days_ago, int):
+            raise RuntimeError("days_ago is not an integer")
+        offset = self.HISTORICAL_DATA_WITH_TIMESTAMP[1] + days_ago
+        bites = offset.to_bytes(2, byteorder=sys.byteorder, signed=False)
+        starting_address = [self.HISTORICAL_DATA_WITH_TIMESTAMP[0], bites[1]]
+        command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + [0x00, 0x0C])
+        self.connection.write(self.checksum(command))
+        print(command)
+        time.sleep(1)
+        response = self.connection.read_all()
+        print("          " + repr(bytes(response)))
+        # NOTE: Finish this
+        if   (response[0] == command[0] and
+              response[1] == command[1] and
+              response[2] == 0x18):
+            year = int.from_bytes(bytes([response[3], response[4]]))
+            month = int.from_bytes(bytes([response[5]]))
+            day = int.from_bytes(bytes([response[6]]))
+            minimum_battery_voltage = int.from_bytes(bytes([response[7], response[8]]))
+            maximum_battery_voltage = int.from_bytes(bytes([response[9], response[10]]))
+            maximum_charging_current = int.from_bytes(bytes([response[11], response[12]]))
+            # Reserved 13 and 14
+            maximum_charging_power = int.from_bytes(bytes([response[15], response[16]]))
+            # Reserved 17 and 18
+            daily_charging_ah = int.from_bytes(bytes([response[19], response[20]]))
+            # Reserved 21 and 22
+            daily_charging_wh = int.from_bytes(bytes([response[23], response[24]]))
+            # Reserved 25 and 26
+            result = HistoricalDataWithTimestamp(
+                year,
+                month,
+                day,
+                minimum_battery_voltage,
+                maximum_battery_voltage,
+                maximum_charging_current,
+                maximum_charging_power,
+                daily_charging_ah,
+                daily_charging_wh)
+            print(result)
+        elif (response[0] == command[0] and
+              response[1] == self.ERROR_READ):
+            result = nil
+            exception_code = int.from_bytes(bytes([response[2]]))
+            print(self.exception_message(exception_code))
+        else:
+            raise RuntimeError("read error")
+
         return result
 
     # WRITE
