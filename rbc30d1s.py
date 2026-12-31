@@ -22,6 +22,88 @@ import serial
 import sys
 import time
 
+class ConfigurationData:
+    system_voltage_setting_and_detected_voltage = "0 and 0"
+    backup_battery_type                         = 0
+    overvoltage_threshold                       = 0
+    charging_limit_voltage                      = 0
+    equalization_charging_voltage               = 0
+    boost_charging_voltage                      = 0
+    float_charging_voltage                      = 0
+    boost_charging_return_voltage               = 0
+    over_discharge_return_voltage               = 0
+    undervoltage_warning_voltage                = 0
+    over_discharge_voltage                      = 0
+    discharge_limit_voltage                     = 0
+    over_discharge_delay_time                   = 0
+    equalization_charging_time                  = 0
+    boost_charging_time                         = 0
+    equalization_charging_interval              = 0
+    temperature_compensation_coefficient        = 0
+    reverse_charging_judgment_voltage           = 0
+    solar_low_power_cutoff_current              = 0
+       
+    def __init__(self,
+        system_voltage_setting_and_detected_voltage,
+        backup_battery_type,
+        overvoltage_threshold,
+        charging_limit_voltage,
+        equalization_charging_voltage,
+        boost_charging_voltage,
+        float_charging_voltage,
+        boost_charging_return_voltage,
+        over_discharge_return_voltage,
+        undervoltage_warning_voltage,
+        over_discharge_voltage,
+        discharge_limit_voltage,
+        over_discharge_delay_time,
+        equalization_charging_time,
+        boost_charging_time,
+        equalization_charging_interval,
+        temperature_compensation_coefficient,
+        reverse_charging_judgment_voltage,
+        solar_low_power_cutoff_current):
+        self.system_voltage_setting_and_detected_voltage  = system_voltage_setting_and_detected_voltage
+        self.backup_battery_type                          = backup_battery_type
+        self.overvoltage_threshold                        = overvoltage_threshold
+        self.charging_limit_voltage                       = charging_limit_voltage
+        self.equalization_charging_voltage                = equalization_charging_voltage
+        self.boost_charging_voltage                       = boost_charging_voltage
+        self.float_charging_voltage                       = float_charging_voltage
+        self.boost_charging_return_voltage                = boost_charging_return_voltage
+        self.over_discharge_return_voltage                = over_discharge_return_voltage
+        self.undervoltage_warning_voltage                 = undervoltage_warning_voltage
+        self.over_discharge_voltage                       = over_discharge_voltage
+        self.discharge_limit_voltage                      = discharge_limit_voltage
+        self.over_discharge_delay_time                    = over_discharge_delay_time
+        self.equalization_charging_time                   = equalization_charging_time
+        self.boost_charging_time                          = boost_charging_time
+        self.equalization_charging_interval               = equalization_charging_interval
+        self.temperature_compensation_coefficient         = temperature_compensation_coefficient
+        self.reverse_charging_judgment_voltage            = reverse_charging_judgment_voltage
+        self.solar_low_power_cutoff_current               = solar_low_power_cutoff_current
+    def __str__(self):
+        return f"ConfigurationData(\n" \
+            f"system_voltage_setting_and_detected_voltage: {self.system_voltage_setting_and_detected_voltage}\n" \
+            f"backup_battery_type:                         {self.backup_battery_type}\n" \
+            f"overvoltage_threshold:                       {self.overvoltage_threshold}\n" \
+            f"charging_limit_voltage:                      {self.charging_limit_voltage}\n" \
+            f"equalization_charging_voltage:               {self.equalization_charging_voltage}\n" \
+            f"boost_charging_voltage:                      {self.boost_charging_voltage}\n" \
+            f"float_charging_voltage:                      {self.float_charging_voltage}\n" \
+            f"boost_charging_return_voltage:               {self.boost_charging_return_voltage}\n" \
+            f"over_discharge_return_voltage:               {self.over_discharge_return_voltage}\n" \
+            f"undervoltage_warning_voltage:                {self.undervoltage_warning_voltage}\n" \
+            f"over_discharge_voltage:                      {self.over_discharge_voltage}\n" \
+            f"discharge_limit_voltage:                     {self.discharge_limit_voltage}\n" \
+            f"over_discharge_delay_time:                   {self.over_discharge_delay_time}\n" \
+            f"equalization_charging_time:                  {self.equalization_charging_time}\n" \
+            f"boost_charging_time:                         {self.boost_charging_time}\n" \
+            f"equalization_charging_interval:              {self.equalization_charging_interval}\n" \
+            f"temperature_compensation_coefficient:        {self.temperature_compensation_coefficient}\n" \
+            f"reverse_charging_judgment_voltage:           {self.reverse_charging_judgment_voltage}\n" \
+            f"solar_low_power_cutoff_current:              {self.solar_low_power_cutoff_current})\n"
+
 class DynamicData:
     backup_battery_soc                        = 0
     backup_battery_voltage                    = 0
@@ -105,12 +187,33 @@ class DynamicData:
         self.ignition_signal_line_status               = ignition_signal_line_status
 
     def __str__(self):
-        return \
-            f"backup_battery_soc:          {self.backup_battery_soc}\n" \
-            f"backup_battery_voltage:      {self.backup_battery_voltage}\n" \
-            f"total_charging_current:      {self.total_charging_current}\n" \
-            f"charging_status_monitoring:  {self.charging_status_monitoring}\n" \
-            f"ignition_signal_line_status: {self.ignition_signal_line_status}\n"
+        return f"DynamicData(\n" \
+            f"backup_battery_soc:                        {self.backup_battery_soc}\n" \
+            f"backup_battery_voltage:                    {self.backup_battery_voltage}\n" \
+            f"total_charging_current:                    {self.total_charging_current}\n" \
+            f"generator_voltage:                         {self.generator_voltage}\n" \
+            f"generator_charging_current:                {self.generator_charging_current}\n" \
+            f"generator_charging_power:                  {self.generator_charging_power}\n" \
+            f"solar_panel_voltage:                       {self.solar_panel_voltage}\n" \
+            f"solar_panel_current:                       {self.solar_panel_current}\n" \
+            f"solar_charging_power:                      {self.solar_charging_power}\n" \
+            f"daily_minimum_backup_battery_voltage:      {self.daily_minimum_backup_battery_voltage}\n" \
+            f"daily_maximum_backup_battery_voltage:      {self.daily_maximum_backup_battery_voltage}\n" \
+            f"daily_maximum_charging_current:            {self.daily_maximum_charging_current}\n" \
+            f"daily_maximum_charging_power:              {self.daily_maximum_charging_power}\n" \
+            f"daily_charging_amp_hours:                  {self.daily_charging_amp_hours}\n" \
+            f"daily_power_generation:                    {self.daily_power_generation}\n" \
+            f"total_operation_days:                      {self.total_operation_days}\n" \
+            f"total_backup_battery_over_discharge_times: {self.total_backup_battery_over_discharge_times}\n" \
+            f"total_backup_battery_fully:                {self.total_backup_battery_fully}\n" \
+            f"total_backup_battery_charging_amp_hours:   {self.total_backup_battery_charging_amp_hours}\n" \
+            f"cumulative_power_generation:               {self.cumulative_power_generation}\n" \
+            f"low_8_bits_charging_status:                {self.low_8_bits_charging_status}\n" \
+            f"high_16_bits_fault:                        {self.high_16_bits_fault}\n" \
+            f"low_16_bits_fault:                         {self.low_16_bits_fault}\n" \
+            f"actual_charging_power_at_charger_output:   {self.actual_charging_power_at_charger_output}\n" \
+            f"charging_status_monitoring:                {self.charging_status_monitoring}\n" \
+            f"ignition_signal_line_status:               {self.ignition_signal_line_status})\n"
 
 
 
@@ -196,55 +299,55 @@ class Rbc30d1s:
 
     # Starting Address
     # Read Only
-    BACKUP_BATTERY_SOC                       = [0x01, 0x00]
-    BACKUP_BATTERY_VOLTAGE                   = [0x01, 0x01]
-    TOTAL_CHARGING_CURRENT                   = [0x01, 0x02]
-    GENERATOR_VOLTAGE                        = [0x01, 0x04]
-    GENERATOR_CHARGING_CURRENT               = [0x01, 0x05]
-    GENERATOR_CHARGING_POWER                 = [0x01, 0x06]
-    SOLAR_PANEL_VOLTAGE                      = [0x01, 0x07]
-    SOLAR_PANEL_CURRENT                      = [0x01, 0x08]
-    SOLAR_CHARGING_POWER                     = [0x01, 0x09]
-    DAILY_MINIMUM_BACKUP_BATTERY_VOLTAGE     = [0x01, 0x0B]
-    DAILY_MAXIMUM_BACKUP_BATTERY_VOLTAGE     = [0x01, 0x0C]
-    DAILY_MAXIMUM_CHARGING_CURRENT           = [0x01, 0x0D]
-    DAILY_MAXIMUM_CHARGING_POWER             = [0x01, 0x0F]
-    DAILY_CHARGING_AMP_HOURS                 = [0x01, 0x11]
-    DAILY_POWER_GENERATION                   = [0x01, 0x13]
-    TOTAL_OPERATION_DAYS                     = [0x01, 0x15]
-    TOTAL_BACKUP_BATTERY_OVER_DISCHARGE_TIME = [0x01, 0x16]
-    TOTAL_BACKUP_BATTERY_FULLY               = [0x01, 0x17]
-    TOTAL_BACKUP_BATTERY_CHARGING_AMP_HOURS4 = [0x01, 0x18]
-    CUMULATIVE_POWER_GENERATION4             = [0x01, 0x1C]
-    LOW_8_BITS_CHARGING_STATUS               = [0x01, 0x20]
-    HIGH_16_BITS_FAULT                       = [0x01, 0x21]
-    LOW_16_BITS_FAULT                        = [0x01, 0x22]
-    ACTUAL_CHARGING_POWER_AT_CHARGER_OUTPUT  = [0x01, 0x24]
-    CHARGING_STATUS_MONITORING               = [0x01, 0x25]
-    IGNITION_SIGNAL_LINE_STATUS              = [0x01, 0x26]
+    BACKUP_BATTERY_SOC                           = [0x01, 0x00]
+    BACKUP_BATTERY_VOLTAGE                       = [0x01, 0x01]
+    TOTAL_CHARGING_CURRENT                       = [0x01, 0x02]
+    GENERATOR_VOLTAGE                            = [0x01, 0x04]
+    GENERATOR_CHARGING_CURRENT                   = [0x01, 0x05]
+    GENERATOR_CHARGING_POWER                     = [0x01, 0x06]
+    SOLAR_PANEL_VOLTAGE                          = [0x01, 0x07]
+    SOLAR_PANEL_CURRENT                          = [0x01, 0x08]
+    SOLAR_CHARGING_POWER                         = [0x01, 0x09]
+    DAILY_MINIMUM_BACKUP_BATTERY_VOLTAGE         = [0x01, 0x0B]
+    DAILY_MAXIMUM_BACKUP_BATTERY_VOLTAGE         = [0x01, 0x0C]
+    DAILY_MAXIMUM_CHARGING_CURRENT               = [0x01, 0x0D]
+    DAILY_MAXIMUM_CHARGING_POWER                 = [0x01, 0x0F]
+    DAILY_CHARGING_AMP_HOURS                     = [0x01, 0x11]
+    DAILY_POWER_GENERATION                       = [0x01, 0x13]
+    TOTAL_OPERATION_DAYS                         = [0x01, 0x15]
+    TOTAL_BACKUP_BATTERY_OVER_DISCHARGE_TIMES    = [0x01, 0x16]
+    TOTAL_BACKUP_BATTERY_FULLY                   = [0x01, 0x17]
+    TOTAL_BACKUP_BATTERY_CHARGING_AMP_HOURS4     = [0x01, 0x18]
+    CUMULATIVE_POWER_GENERATION4                 = [0x01, 0x1C]
+    LOW_8_BITS_CHARGING_STATUS                   = [0x01, 0x20]
+    HIGH_16_BITS_FAULT                           = [0x01, 0x21]
+    LOW_16_BITS_FAULT                            = [0x01, 0x22]
+    ACTUAL_CHARGING_POWER_AT_CHARGER_OUTPUT      = [0x01, 0x24]
+    CHARGING_STATUS_MONITORING                   = [0x01, 0x25]
+    IGNITION_SIGNAL_LINE_STATUS                  = [0x01, 0x26]
     # Read/Write
-    SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLT = [0xE0, 0x03]
-    BACKUP_BATTERY_TYPE                      = [0xE0, 0x04]
-    OVERVOLTAGE_THRESHOLD                    = [0xE0, 0x05]
-    CHARGING_LIMIT_VOLTAGE                   = [0xE0, 0x06]
-    EQUALIZATION_CHARGING_VOLTAGE            = [0xE0, 0x07]
-    BOOST_CHARGING_VOLTAGE                   = [0xE0, 0x08]
-    FLOAT_CHARGING_VOLTAGE                   = [0xE0, 0x09]
-    BOOST_CHARGING_RETURN_VOLTAGE            = [0xE0, 0x0A]
-    OVER_DISCHARGE_RETURN_VOLTAGE            = [0xE0, 0x0B]
-    UNDERVOLTAGE_WARNING_VOLTAGE             = [0xE0, 0x0C]
-    OVER_DISCHARGE_VOLTAGE                   = [0xE0, 0x0D]
-    DISCHARGE_LIMIT_VOLTAGE                  = [0xE0, 0x0E]
-    OVER_DISCHARGE_DELAY_TIME                = [0xE0, 0x10]
-    EQUALIZATION_CHARGING_TIME               = [0xE0, 0x11]
-    BOOST_CHARGING_TIME                      = [0xE0, 0x12]
-    EQUALIZATION_CHARGING_INTERVAL           = [0xE0, 0x13]
-    TEMPERATURE_COMPENSATION_COEFFICIENT     = [0xE0, 0x14]
-    REVERSE_CHARGING_JUDGMENT_VOLTAGE        = [0xE0, 0x20]
-    SOLAR_LOW_POWER_CUTOFF_CURRENT           = [0xE0, 0x38]
+    SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLTAGE  = [0xE0, 0x03]
+    BACKUP_BATTERY_TYPE                          = [0xE0, 0x04]
+    OVERVOLTAGE_THRESHOLD                        = [0xE0, 0x05]
+    CHARGING_LIMIT_VOLTAGE                       = [0xE0, 0x06]
+    EQUALIZATION_CHARGING_VOLTAGE                = [0xE0, 0x07]
+    BOOST_CHARGING_VOLTAGE                       = [0xE0, 0x08]
+    FLOAT_CHARGING_VOLTAGE                       = [0xE0, 0x09]
+    BOOST_CHARGING_RETURN_VOLTAGE                = [0xE0, 0x0A]
+    OVER_DISCHARGE_RETURN_VOLTAGE                = [0xE0, 0x0B]
+    UNDERVOLTAGE_WARNING_VOLTAGE                 = [0xE0, 0x0C]
+    OVER_DISCHARGE_VOLTAGE                       = [0xE0, 0x0D]
+    DISCHARGE_LIMIT_VOLTAGE                      = [0xE0, 0x0E]
+    OVER_DISCHARGE_DELAY_TIME                    = [0xE0, 0x10]
+    EQUALIZATION_CHARGING_TIME                   = [0xE0, 0x11]
+    BOOST_CHARGING_TIME                          = [0xE0, 0x12]
+    EQUALIZATION_CHARGING_INTERVAL               = [0xE0, 0x13]
+    TEMPERATURE_COMPENSATION_COEFFICIENT         = [0xE0, 0x14]
+    REVERSE_CHARGING_JUDGMENT_VOLTAGE            = [0xE0, 0x20]
+    SOLAR_LOW_POWER_CUTOFF_CURRENT               = [0xE0, 0x38]
     # Historical Data
-    HISTORICAL_DATA                          = [0xF0, 0x00]
-    HISTORICAL_DATA_WITH_TIMESTAMP           = [0xF8, 0x00]
+    HISTORICAL_DATA                              = [0xF0, 0x00]
+    HISTORICAL_DATA_WITH_TIMESTAMP               = [0xF8, 0x00]
 
     def __init__(self, port, baud_rate):
         try:
@@ -268,11 +371,11 @@ class Rbc30d1s:
 
     #
     # Exception code description:
-    # 01H -- Unsupported function code
-    # 02H -- Incorrect PDU starting address or PDU starting address + data length exceeds legal range
-    # 03H -- Data for reading registers or writing registers is too long
-    # 04H -- Client failed to read or write registers
-    # 05H -- Incorrect checksum in server data
+    # 01H: Unsupported function code
+    # 02H: Incorrect PDU starting address or PDU starting address + data length exceeds legal range
+    # 03H: Data for reading registers or writing registers is too long
+    # 04H: Client failed to read or write registers
+    # 05H: Incorrect checksum in server data
     #
     def exception_message(self, exception_code):
         if   exception_code == 1:
@@ -297,13 +400,13 @@ class Rbc30d1s:
             raise RuntimeError("starting_address is not a list")
         if len(starting_address) != 2:
             raise RuntimeError("starting_address is not two bytes")
-
+        # NOTE: Fix this to handle the two fullword PDUs
         command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + [0x00, 0x01])
         self.connection.write(self.checksum(command))
-        print(command)
+        #print(command)
         time.sleep(1)
         response = self.connection.read_all()
-        print("          " + repr(bytes(response)))
+        #print("          " + repr(bytes(response)))
         if   (response[0] == command[0] and
               response[1] == command[1]):
             result = int.from_bytes(bytes([response[3], response[4]]))
@@ -318,19 +421,127 @@ class Rbc30d1s:
 
         return result
 
-    # READ
+    # READ ALL THE CONFIGURATION DATA
     # Request:  device(byte), function(byte=0x03), address(word), num_words(word), crc(word): length: 8
     # Response: device(byte), function(byte), length(byte), data(word,,,), crc(word): length: 7
     # Exception:device(byte), error(byte=0x83), exception(byte=1-4), crc(word)
-    def read_dynamic_data(self):
-        command = bytearray(self.DEVICE + self.FUNCTION_READ + self.BACKUP_BATTERY_SOC + [0x00, 0x26])
+    def read_configuration_data(self):
+        command = bytearray(self.DEVICE + self.FUNCTION_READ + self.SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLTAGE + [0x00, 0x36])
         self.connection.write(self.checksum(command))
         print(command)
         time.sleep(1)
         response = self.connection.read_all()
         print("          " + repr(bytes(response)))
         if   (response[0] == command[0] and
-              response[1] == command[1]):
+              response[1] == command[1] and
+              response[2] == 0x6C):
+            print(f"response length={len(response)}")
+            # Starts at 0xE003
+            detected_voltage                            = int.from_bytes(bytes([response[3]]))
+            system_voltage_setting                      = int.from_bytes(bytes([response[4]]))
+            system_voltage_setting_and_detected_voltage = f"{system_voltage_setting} and {detected_voltage}"
+            backup_battery_type                         = int.from_bytes(bytes([response[5], response[6]]))
+            overvoltage_threshold                       = int.from_bytes(bytes([response[7], response[8]]))
+            charging_limit_voltage                      = int.from_bytes(bytes([response[9], response[10]]))
+            equalization_charging_voltage               = int.from_bytes(bytes([response[11], response[12]]))
+            boost_charging_voltage                      = int.from_bytes(bytes([response[13], response[14]]))
+            float_charging_voltage                      = int.from_bytes(bytes([response[15], response[16]]))
+            boost_charging_return_voltage               = int.from_bytes(bytes([response[17], response[18]]))
+            over_discharge_return_voltage               = int.from_bytes(bytes([response[19], response[20]]))
+            undervoltage_warning_voltage                = int.from_bytes(bytes([response[21], response[22]]))
+            over_discharge_voltage                      = int.from_bytes(bytes([response[23], response[24]]))
+            discharge_limit_voltage                     = int.from_bytes(bytes([response[25], response[26]]))
+            # Reserved 27 & 28, 0xE00F
+            over_discharge_delay_time                   = int.from_bytes(bytes([response[29], response[30]]))
+            equalization_charging_time                  = int.from_bytes(bytes([response[31], response[32]]))
+            boost_charging_time                         = int.from_bytes(bytes([response[33], response[34]]))
+            equalization_charging_interval              = int.from_bytes(bytes([response[35], response[36]]))
+            temperature_compensation_coefficient        = int.from_bytes(bytes([response[37], response[38]]))
+            # Reserved 39 and 40, 0xE015
+            #          41 and 42
+            #          43 and 44
+            #          45 and 46
+            #          47 and 48
+            #          49 and 50
+            #          51 and 52
+            #          53 and 54
+            #          55 and 56
+            #          57 and 58
+            #          59 and 60
+            reverse_charging_judgment_voltage           = int.from_bytes(bytes([response[61], response[62]]))
+            # Reserved 63 and 64, 0xE021
+            #          65 and 66
+            #          67 and 68
+            #          69 and 70
+            #          71 and 72
+            #          73 and 74
+            #          75 and 76
+            #          77 and 78
+            #          79 and 80
+            #          81 and 82
+            #          83 and 84
+            #          85 and 86
+            #          87 and 88
+            #          89 and 90
+            #          91 and 92
+            #          93 and 94
+            #          95 and 96
+            #          97 and 98
+            #          99 and 100
+            #          101 and 102
+            #          103 and 104
+            #          105 and 106
+            #          107 and 108
+            solar_low_power_cutoff_current              = int.from_bytes(bytes([response[109], response[110]]))
+            crc                                         = int.from_bytes(bytes([response[111], response[112]]))
+            # NOTE: Add code to check the incoming CRC
+            result = ConfigurationData(
+                system_voltage_setting_and_detected_voltage,
+                backup_battery_type,
+                overvoltage_threshold,
+                charging_limit_voltage,
+                equalization_charging_voltage,
+                boost_charging_voltage,
+                float_charging_voltage,
+                boost_charging_return_voltage,
+                over_discharge_return_voltage,
+                undervoltage_warning_voltage,
+                over_discharge_voltage,
+                discharge_limit_voltage,
+                over_discharge_delay_time,
+                equalization_charging_time,
+                boost_charging_time,
+                equalization_charging_interval,
+                temperature_compensation_coefficient,
+                reverse_charging_judgment_voltage,
+                solar_low_power_cutoff_current);
+            print(result)
+        elif (response[0] == command[0] and
+              response[1] == self.ERROR_READ):
+            result = nil
+            exception_code = int.from_bytes(bytes([response[2]]))
+            print(self.exception_message(exception_code))
+        else:
+            raise RuntimeError("read error")
+
+        return result
+
+
+    # READ ALL THE DYNAMIC DATA
+    # Request:  device(byte), function(byte=0x03), address(word), num_words(word), crc(word): length: 8
+    # Response: device(byte), function(byte), length(byte), data(word,,,), crc(word): length: 7
+    # Exception:device(byte), error(byte=0x83), exception(byte=1-4), crc(word)
+    def read_dynamic_data(self):
+        command = bytearray(self.DEVICE + self.FUNCTION_READ + self.BACKUP_BATTERY_SOC + [0x00, 0x27])
+        self.connection.write(self.checksum(command))
+        print(command)
+        time.sleep(1)
+        response = self.connection.read_all()
+        print("          " + repr(bytes(response)))
+        if   (response[0] == command[0] and
+              response[1] == command[1] and
+              response[2] == 0x4E):
+            print(f"response length={len(response)}")
             backup_battery_soc                        = int.from_bytes(bytes([response[3], response[4]]))
             backup_battery_voltage                    = int.from_bytes(bytes([response[5], response[6]]))
             total_charging_current                    = int.from_bytes(bytes([response[7], response[8]]))
@@ -356,14 +567,18 @@ class Rbc30d1s:
             total_backup_battery_over_discharge_times = int.from_bytes(bytes([response[47], response[48]]))
             total_backup_battery_fully                = int.from_bytes(bytes([response[49], response[50]]))
             total_backup_battery_charging_amp_hours   = int.from_bytes(bytes([response[51], response[52], response[53], response[54]]))
-            cumulative_power_generation               = int.from_bytes(bytes([response[55], response[56], response[57], response[58]]))
-            low_8_bits_charging_status                = int.from_bytes(bytes([response[59], response[60]]))
-            high_16_bits_fault                        = int.from_bytes(bytes([response[61], response[62]]))
-            low_16_bits_fault                         = int.from_bytes(bytes([response[63], response[64]]))
-            # Reserved 65 and 66? x0x0123
-            actual_charging_power_at_charger_output   = int.from_bytes(bytes([response[67], response[68]]))
-            charging_status_monitoring                = int.from_bytes(bytes([response[69], response[70]]))
-            ignition_signal_line_status               = int.from_bytes(bytes([response[71], response[72]]))
+            # Reserved 55, 56, 57 and 58? 0x011A
+            cumulative_power_generation               = int.from_bytes(bytes([response[59], response[60], response[61], response[62]]))
+            # Reserved 63, 64, 65 and 66? 0x011E
+            low_8_bits_charging_status                = int.from_bytes(bytes([response[67], 0x00]))
+            high_16_bits_fault                        = int.from_bytes(bytes([response[69], response[70]]))
+            low_16_bits_fault                         = int.from_bytes(bytes([response[71], response[72]]))
+            # Reserved 73 and 74? 0x0123
+            actual_charging_power_at_charger_output   = int.from_bytes(bytes([response[75], response[76]]))
+            charging_status_monitoring                = int.from_bytes(bytes([response[77], response[78]]))
+            ignition_signal_line_status               = int.from_bytes(bytes([response[79], response[80]]))
+            crc                                       = int.from_bytes(bytes([response[81], response[82]]))
+            # NOTE: Add code to check the incoming CRC
             result = DynamicData(
                 backup_battery_soc,
                 backup_battery_voltage,
