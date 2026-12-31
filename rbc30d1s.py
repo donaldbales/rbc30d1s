@@ -317,8 +317,8 @@ class Rbc30d1s:
     TOTAL_OPERATION_DAYS                         = [0x01, 0x15]
     TOTAL_BACKUP_BATTERY_OVER_DISCHARGE_TIMES    = [0x01, 0x16]
     TOTAL_BACKUP_BATTERY_FULLY                   = [0x01, 0x17]
-    TOTAL_BACKUP_BATTERY_CHARGING_AMP_HOURS4     = [0x01, 0x18]
-    CUMULATIVE_POWER_GENERATION4                 = [0x01, 0x1C]
+    TOTAL_BACKUP_BATTERY_CHARGING_AMP_HOURS      = [0x01, 0x18]
+    CUMULATIVE_POWER_GENERATION                  = [0x01, 0x1C]
     LOW_8_BITS_CHARGING_STATUS                   = [0x01, 0x20]
     HIGH_16_BITS_FAULT                           = [0x01, 0x21]
     LOW_16_BITS_FAULT                            = [0x01, 0x22]
@@ -401,7 +401,14 @@ class Rbc30d1s:
         if len(starting_address) != 2:
             raise RuntimeError("starting_address is not two bytes")
         # NOTE: Fix this to handle the two fullword PDUs
-        command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + [0x00, 0x01])
+        #    TOTAL_BACKUP_BATTERY_CHARGING_AMP_HOURS
+        #    CUMULATIVE_POWER_GENERATION
+        # NOTE: Fix this to handle SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLTAGE
+        num_words = [0x00, 0x01]
+        if (starting_address == self.TOTAL_BACKUP_BATTERY_CHARGING_AMP_HOURS or
+            starting_address == self.CUMULATIVE_POWER_GENERATION):
+            num_words = [0x00, 0x02]
+        command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + num_words)
         self.connection.write(self.checksum(command))
         #print(command)
         time.sleep(1)
@@ -409,7 +416,15 @@ class Rbc30d1s:
         #print("          " + repr(bytes(response)))
         if   (response[0] == command[0] and
               response[1] == command[1]):
-            result = int.from_bytes(bytes([response[3], response[4]]))
+            if (starting_address  == self.TOTAL_BACKUP_BATTERY_CHARGING_AMP_HOURS or
+                starting_address  == self.CUMULATIVE_POWER_GENERATION):
+                result = int.from_bytes(bytes([response[3], response[4], response[5], response[6]]))
+            elif starting_address == self.SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLTAGE:
+                detected_voltage       = int.from_bytes(bytes([response[3]]))
+                system_voltage_setting = int.from_bytes(bytes([response[4]]))
+                result                 = f"{system_voltage_setting} and {detected_voltage}"
+            else:
+                result = int.from_bytes(bytes([response[3], response[4]]))
             print(result)
         elif (response[0] == command[0] and
               response[1] == self.ERROR_READ):
@@ -428,14 +443,14 @@ class Rbc30d1s:
     def read_configuration_data(self):
         command = bytearray(self.DEVICE + self.FUNCTION_READ + self.SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLTAGE + [0x00, 0x36])
         self.connection.write(self.checksum(command))
-        print(command)
+        #print(command)
         time.sleep(1)
         response = self.connection.read_all()
-        print("          " + repr(bytes(response)))
+        #print("          " + repr(bytes(response)))
         if   (response[0] == command[0] and
               response[1] == command[1] and
               response[2] == 0x6C):
-            print(f"response length={len(response)}")
+            #print(f"response length={len(response)}")
             # Starts at 0xE003
             detected_voltage                            = int.from_bytes(bytes([response[3]]))
             system_voltage_setting                      = int.from_bytes(bytes([response[4]]))
@@ -534,14 +549,14 @@ class Rbc30d1s:
     def read_dynamic_data(self):
         command = bytearray(self.DEVICE + self.FUNCTION_READ + self.BACKUP_BATTERY_SOC + [0x00, 0x27])
         self.connection.write(self.checksum(command))
-        print(command)
+        #print(command)
         time.sleep(1)
         response = self.connection.read_all()
-        print("          " + repr(bytes(response)))
+        #print("          " + repr(bytes(response)))
         if   (response[0] == command[0] and
               response[1] == command[1] and
               response[2] == 0x4E):
-            print(f"response length={len(response)}")
+            #print(f"response length={len(response)}")
             backup_battery_soc                        = int.from_bytes(bytes([response[3], response[4]]))
             backup_battery_voltage                    = int.from_bytes(bytes([response[5], response[6]]))
             total_charging_current                    = int.from_bytes(bytes([response[7], response[8]]))
@@ -570,7 +585,7 @@ class Rbc30d1s:
             # Reserved 55, 56, 57 and 58? 0x011A
             cumulative_power_generation               = int.from_bytes(bytes([response[59], response[60], response[61], response[62]]))
             # Reserved 63, 64, 65 and 66? 0x011E
-            low_8_bits_charging_status                = int.from_bytes(bytes([response[67], 0x00]))
+            low_8_bits_charging_status                = int.from_bytes(bytes([response[67], response[68]]))
             high_16_bits_fault                        = int.from_bytes(bytes([response[69], response[70]]))
             low_16_bits_fault                         = int.from_bytes(bytes([response[71], response[72]]))
             # Reserved 73 and 74? 0x0123
