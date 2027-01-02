@@ -2,6 +2,38 @@ import rbc30d1s
 
 controller = rbc30d1s.Rbc30d1s('/dev/ttyUSB0', 9600)
 
+controller.write(controller.SOLAR_LOW_POWER_CUTOFF_CURRENT, [0x00, 0x64])
+
+cd = controller.read_configuration_data()
+
+# Default values
+# overvoltage_threshold:                       160
+# charging_limit_voltage:                      150
+# equalization_charging_voltage:               148
+# boost_charging_voltage:                      146
+# float_charging_voltage:                      138
+# boost_charging_return_voltage:               132
+# over_discharge_return_voltage:               126
+# undervoltage_warning_voltage:                120
+# over_discharge_voltage:                      111
+# discharge_limit_voltage:                     106
+# ...
+
+# You need to set the battery type to Custom in order to chage other voltage settings
+controller.write(controller.BACKUP_BATTERY_TYPE, [0x00, 0x00])
+
+controller.write_continuous(controller.OVERVOLTAGE_THRESHOLD, [0x00, 0xA1, 0x00, 0x97])
+
+cd = controller.read_configuration_data()
+
+controller.write_continuous(controller.OVERVOLTAGE_THRESHOLD, [0x00, 0xA0, 0x00, 0x96])
+
+controller.write(controller.BACKUP_BATTERY_TYPE, [0x00, 0x02])
+
+cd = controller.read_configuration_data()
+
+# exit(0)
+
 system_voltage_setting_and_detected_voltage = controller.read(controller.SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLTAGE)
 backup_battery_type                         = controller.read(controller.BACKUP_BATTERY_TYPE)                        
 overvoltage_threshold                       = controller.read(controller.OVERVOLTAGE_THRESHOLD)                      

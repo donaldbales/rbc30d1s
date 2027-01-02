@@ -299,24 +299,24 @@ class Rbc30d1s:
 
     # Any Device
 
-    DEVICE                    = [0xFF]
+    DEVICE                                       = [0xFF]
 
     # Error Codes
 
-    ERROR_FRAME               = [0x80]
-    ERROR_READ                = [0x83]
-    ERROR_WRITE               = [0x86]
-    ERROR_WRITE_MULTIPLE      = [0x90]
-    ERROR_RESTORE_DEFAULTS    = [0xF8]
-    ERROR_CLEAR_HISTORY       = [0xF9]
+    ERROR_FRAME                                  = [0x80]
+    ERROR_READ                                   = [0x83]
+    ERROR_WRITE                                  = [0x86]
+    ERROR_WRITE_CONTINUOUS                       = [0x90]
+    ERROR_RESTORE_DEFAULTS                       = [0xF8]
+    ERROR_CLEAR_HISTORY                          = [0xF9]
 
     # Function Codes
 
-    FUNCTION_READ             = [0x03]
-    FUNCTION_WRITE            = [0x06]
-    FUNCTION_WRITE_MULTIPLE   = [0x10]
-    FUNCTION_RESTORE_DEFAULTS = [0x78]
-    FUNCTION_CLEAR_HISTORY    = [0x79]
+    FUNCTION_READ                                = [0x03]
+    FUNCTION_WRITE                               = [0x06]
+    FUNCTION_WRITE_CONTINUOUS                    = [0x10]
+    FUNCTION_RESTORE_DEFAULTS                    = [0x78]
+    FUNCTION_CLEAR_HISTORY                       = [0x79]
 
     # Starting Address
     # Read Only
@@ -791,7 +791,7 @@ class Rbc30d1s:
     # Exception:device(byte), error(byte=0x86), exception(byte=1-4), crc(word)
     def write(self, starting_address, datum):
         if not isinstance(starting_address, list):
-            raise
+            raise RuntimeError
         if len(starting_address) != 2:
             raise
         if not isinstance(datum, list):
@@ -802,27 +802,38 @@ class Rbc30d1s:
         self.connection.write(self.append_checksum(command))
         print(command)
         time.sleep(1)
+        #NOTE: Add response with error detection 
         result = self.connection.read_all()
-        print(result)
-
+        #print(result)
+        print("          " + repr(bytes(result)))
         return result
 
 
-    # WRITE MULTIPLE
-    # Request:  device(byte), function(byte=0x10), starting_address(word), num_bytes(word), num_words(byte), data(words...), crc(word): length: 6 + num_bytes
+    # WRITE CONTINUOUS
+    # Request:  device(byte), function(byte=0x10), starting_address(word), num_bytes(word), num_words(byte), data(words...), crc(word): length: 7 + num_bytes
     # Response: device(byte), function(byte), address(word), num_bytes(word), crc(word): length: 8
     # Exception:device(byte), error(byte=0x90), exception(byte=1-4), crc(word); length: 5
-    def write_multiple(self, starting_address, data):
+    def write_continuous(self, starting_address, data):
         if not isinstance(starting_address, list):
-            raise
-        if len(command) != 2:
-            raise
-        if not isinstance(datum, list):
-            raise
-        if len(data) != 2:
-            raise
-        result = nil
-        # Note: To do
+            raise RuntimeError("starting_address is not a list")
+        if len(starting_address) != 2:
+            raise RuntimeError("starting_address is not two bytes")
+        if not isinstance(data, list):
+            raise RuntimeError("data is not a list")
+        num_words = list(int(len(data) / 2).to_bytes(2))
+        print(num_words)
+        num_bites = list(int(len(data)).to_bytes(1))
+        print(num_bites)
+        print(data)
+
+        command = bytearray(self.DEVICE + self.FUNCTION_WRITE_CONTINUOUS + starting_address + num_words + num_bites + data)
+        self.connection.write(self.append_checksum(command))
+        print(command)
+        time.sleep(1)
+        #NOTE: Add response with error detection
+        result = self.connection.read_all()
+        #print(result)
+        print("          " + repr(bytes(result)))
         return result
 
 
