@@ -215,9 +215,6 @@ class DynamicData:
             f"charging_status_monitoring:                {self.charging_status_monitoring}\n" \
             f"ignition_signal_line_status:               {self.ignition_signal_line_status})\n"
 
-
-
-
 class HistoricalData:
     minimum_battery_voltage = 0
     maximum_battery_voltage = 0
@@ -293,9 +290,8 @@ class HistoricalDataWithTimestamp:
             f"daily_charging_wh:        {self.daily_charging_wh}\n"
 
 class Rbc30d1s:
-    """
-
-    """
+    # Protocol Delay
+    DELIMITER                                    = 1
 
     # Any Device
 
@@ -447,7 +443,7 @@ class Rbc30d1s:
         command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + num_words)
         self.connection.write(self.append_checksum(command))
         #print(command)
-        time.sleep(1)
+        time.sleep(self.DELIMITER)
         response = self.connection.read_all()
         #print("          " + repr(bytes(response)))
         if self.verify_checksum(response):
@@ -483,7 +479,7 @@ class Rbc30d1s:
         command = bytearray(self.DEVICE + self.FUNCTION_READ + self.SYSTEM_VOLTAGE_SETTING_AND_DETECTED_VOLTAGE + [0x00, 0x36])
         self.connection.write(self.append_checksum(command))
         #print(command)
-        time.sleep(1)
+        time.sleep(self.DELIMITER)
         response = self.connection.read_all()
         #print("          " + repr(bytes(response)))
         if self.verify_checksum(response):
@@ -549,7 +545,6 @@ class Rbc30d1s:
                 #          107 and 108
                 solar_low_power_cutoff_current              = int.from_bytes(bytes([response[109], response[110]]))
                 crc                                         = int.from_bytes(bytes([response[111], response[112]]))
-                # NOTE: Add code to check the incoming CRC
                 result = ConfigurationData(
                     system_voltage_setting_and_detected_voltage,
                     backup_battery_type,
@@ -592,7 +587,7 @@ class Rbc30d1s:
         command = bytearray(self.DEVICE + self.FUNCTION_READ + self.BACKUP_BATTERY_SOC + [0x00, 0x27])
         self.connection.write(self.append_checksum(command))
         #print(command)
-        time.sleep(1)
+        time.sleep(self.DELIMITER)
         response = self.connection.read_all()
         #print("          " + repr(bytes(response)))
         if self.verify_checksum(response):
@@ -636,7 +631,6 @@ class Rbc30d1s:
                 charging_status_monitoring                = int.from_bytes(bytes([response[77], response[78]]))
                 ignition_signal_line_status               = int.from_bytes(bytes([response[79], response[80]]))
                 crc                                       = int.from_bytes(bytes([response[81], response[82]]))
-                # NOTE: Add code to check the incoming CRC
                 result = DynamicData(
                     backup_battery_soc,
                     backup_battery_voltage,
@@ -691,7 +685,7 @@ class Rbc30d1s:
         command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + [0x00, 0x0A])
         self.connection.write(self.append_checksum(command))
         #print(command)
-        time.sleep(1)
+        time.sleep(self.DELIMITER)
         response = self.connection.read_all()
         #print("          " + repr(bytes(response)))
         if self.verify_checksum(response):
@@ -741,10 +735,9 @@ class Rbc30d1s:
         command = bytearray(self.DEVICE + self.FUNCTION_READ + starting_address + [0x00, 0x0C])
         self.connection.write(self.append_checksum(command))
         #print(command)
-        time.sleep(1)
+        time.sleep(self.DELIMITER)
         response = self.connection.read_all()
         #print("          " + repr(bytes(response)))
-        # NOTE: Finish this
         if self.verify_checksum(response):
             if   (response[0] == command[0] and
                   response[1] == command[1] and
@@ -801,13 +794,24 @@ class Rbc30d1s:
         command = bytearray(self.DEVICE + self.FUNCTION_WRITE + starting_address + datum)
         self.connection.write(self.append_checksum(command))
         print(command)
-        time.sleep(1)
-        #NOTE: Add response with error detection 
-        result = self.connection.read_all()
-        #print(result)
-        print("          " + repr(bytes(result)))
-        return result
+        time.sleep(self.DELIMITER)
+        response = self.connection.read_all()
+        print("          " + repr(bytes(response)))
+        if self.verify_checksum(response):
+            if   (response[0] == command[0] and
+                  response[1] == command[1]):
+                result = True
+            elif (response[0] == command[0] and
+                  response[1] == self.ERROR_WRITE):
+                result = False
+                exception_code = int.from_bytes(bytes([response[2]]))
+                print(self.exception_message(exception_code))
+            else:
+                raise RuntimeError("read error")
+        else:
+            raise RuntimeError("checksum error")
 
+        return result
 
     # WRITE CONTINUOUS
     # Request:  device(byte), function(byte=0x10), starting_address(word), num_bytes(word), num_words(byte), data(words...), crc(word): length: 7 + num_bytes
@@ -821,21 +825,28 @@ class Rbc30d1s:
         if not isinstance(data, list):
             raise RuntimeError("data is not a list")
         num_words = list(int(len(data) / 2).to_bytes(2))
-        print(num_words)
         num_bites = list(int(len(data)).to_bytes(1))
-        print(num_bites)
-        print(data)
-
         command = bytearray(self.DEVICE + self.FUNCTION_WRITE_CONTINUOUS + starting_address + num_words + num_bites + data)
         self.connection.write(self.append_checksum(command))
         print(command)
-        time.sleep(1)
-        #NOTE: Add response with error detection
-        result = self.connection.read_all()
-        #print(result)
-        print("          " + repr(bytes(result)))
-        return result
+        time.sleep(self.DELIMITER)
+        response = self.connection.read_all()
+        print("          " + repr(bytes(response)))
+        if self.verify_checksum(response):
+            if   (response[0] == command[0] and
+                  response[1] == command[1]):
+                result = True
+            elif (response[0] == command[0] and
+                  response[1] == self.ERROR_WRITE_CONTINUOUS):
+                result = False
+                exception_code = int.from_bytes(bytes([response[2]]))
+                print(self.exception_message(exception_code))
+            else:
+                raise RuntimeError("read error")
+        else:
+            raise RuntimeError("checksum error")
 
+        return result
 
 if __name__ == '__main__':
     exit()
